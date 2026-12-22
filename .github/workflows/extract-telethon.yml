@@ -1,0 +1,32 @@
+name: Extract Telethon source archive
+
+on:
+  push:
+    branches:
+      - assistant/extract-telethon-source
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Extract source archive
+        run: |
+          mkdir -p extracted
+          unzip -q Telethon-v1.zip -d extracted
+          test -d extracted/telethon
+          find extracted -type f | sort > extracted-file-list.txt
+          echo "Extracted files: $(wc -l < extracted-file-list.txt)"
+      - name: Package extracted source
+        run: zip -qr telethon-extracted.zip extracted extracted-file-list.txt
+      - name: Upload extracted source artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: telethon-extracted-source
+          path: telethon-extracted.zip
+          retention-days: 7
